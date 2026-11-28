@@ -80,6 +80,7 @@ let audioLen = 0
 let captureSessionId: string | null = null
 let transcriptSeq = 0
 let lastCatch: { kind: string; text: string } | null = null
+let lastLines: string[] = []
 let capturedChunks = 0
 let pulse = false
 let pulseTimer: number | undefined
@@ -88,6 +89,8 @@ function cuePaint(extra: (ctx: CanvasRenderingContext2D) => void) {
   return (ctx: CanvasRenderingContext2D) => {
     cue(ctx, pulse ? 1 : 0)
     extra(ctx)
+    // the live transcript, as returned by the STT: real stream, real sync
+    lastLines.forEach((ln, i) => hint12(ctx, fit(ctx, ln, CONTENT_W), 168 + i * 18))
     hint12(ctx, 'Tap: stop · 2× tap: exit', 252)
   }
 }
@@ -131,6 +134,8 @@ async function doFlush() {
     const stt = await postSttChunk(sessionId, seq, merged)
     capturedChunks += 1
     if (stt.text) {
+      lastLines.push(stt.text)
+      if (lastLines.length > 2) lastLines.shift()
       const t = await api('POST', '/v1/transcript', {
         session_id: sessionId,
         seq,
@@ -257,6 +262,7 @@ async function startCapture() {
     transcriptSeq = 0
     capturedChunks = 0
     lastCatch = null
+    lastLines = []
     audioParts = []
     audioLen = 0
     pulseTimer = window.setInterval(() => {
