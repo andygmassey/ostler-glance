@@ -129,7 +129,8 @@ const server = createServer(async (req, res) => {
       (p) => !session.caught.has(p.text) && chunkText.includes(p.text),
     )
     for (const p of fresh) session.caught.add(p.text)
-    const hit = fresh[fresh.length - 1] ?? null
+    // a person name outranks a company when both land in one chunk
+    const hit = fresh.find((p) => p.kind === 'name') ?? fresh[0] ?? null
     return json(res, 202, {
       accepted: true,
       live_catch: hit ? { kind: hit.kind, text: hit.text, confidence: 0.9 } : null,
