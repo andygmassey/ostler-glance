@@ -1,4 +1,4 @@
-# Ostler Glance — Even Realities G2 ("Heads Up" hackathon, 23–29 Nov 2026)
+# Ostler Glance: Even Realities G2 ("Heads Up" hackathon, 23–29 Nov 2026)
 
 A first-meeting memory for G2 smart glasses: catch a new person's
 name/company/role from conversation, farm a person card at the end of the
@@ -12,11 +12,11 @@ meeting, and recall it the next time you meet them.
 
 Live catch of a first meeting, held on screen:
 
-![Caught name: Harriet Vale — a first meeting, caught mid-introduction](shots/catch-harriet-vale.png)
+![Caught name: Eleanor Marsh, a first meeting caught mid-introduction](shots/catch-eleanor-marsh.png)
 
-The promise ledger — what you owe, with absolute dates:
+The promise ledger: what you owe, with absolute dates:
 
-![Promise ledger: "→ you owe: Talk abstract — DUE 14 NOV"](shots/promise-ledger.png)
+![Promise ledger: "→ you owe: Talk abstract, DUE 14 NOV"](shots/promise-ledger.png)
 
 ## Architecture (this week)
 

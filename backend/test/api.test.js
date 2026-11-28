@@ -90,20 +90,20 @@ test('full contract round trip: session → transcript (live catch) → card →
   const t = await api('POST', '/v1/transcript', {
     session_id: s.body.session_id,
     seq: 0,
-    text: 'Hi Henry — Eleanor Whitfield from Halcyon Summit, good to see you.',
+    text: 'Hi Henry — Margaret Whitfield from Halcyon Summit, good to see you.',
   })
   assert.equal(t.status, 202)
   assert.equal(t.body.live_catch.kind, 'name')
-  assert.equal(t.body.live_catch.text, 'Eleanor Whitfield')
+  assert.equal(t.body.live_catch.text, 'Margaret Whitfield')
 
   const nc = await api('GET', '/v1/next-card')
   assert.equal(nc.status, 200)
   assert.equal(nc.body.trigger, 'calendar_event')
   assert.equal(nc.body.event.id, 'evt_halcyon_checkin')
-  assert.equal(nc.body.people[0].person.full_name, 'Eleanor Whitfield')
+  assert.equal(nc.body.people[0].person.full_name, 'Margaret Whitfield')
   assert.ok(nc.body.people[0].open_promises.some((p) => p.direction === 'owed_by_me' && p.age_days >= 0))
 
-  const card = await api('GET', `/v1/people/per_eleanor_whitfield/card`)
+  const card = await api('GET', `/v1/people/per_margaret_whitfield/card`)
   assert.equal(card.status, 200)
   assert.equal(card.body.person.company, 'Halcyon Summit')
   assert.equal(card.body.last_meeting.artefact_set.promises.length, 2)
@@ -113,7 +113,7 @@ test('full contract round trip: session → transcript (live catch) → card →
   assert.equal(c.status, 200)
   assert.equal(c.body.status, 'completed')
 
-  const cardAfter = await api('GET', `/v1/people/per_eleanor_whitfield/card`)
+  const cardAfter = await api('GET', `/v1/people/per_margaret_whitfield/card`)
   assert.equal(cardAfter.body.actions[0].status, 'completed')
 })
 

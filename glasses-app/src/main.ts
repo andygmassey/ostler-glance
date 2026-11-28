@@ -175,7 +175,7 @@ function arrowOf(pr: any): string {
 function cardGlancePaint(c: any) {
   return (ctx: CanvasRenderingContext2D) => {
     const p = c.people[0]
-    const when = c.event ? ` — ${fmtDay(c.event.starts_at)}` : ''
+    const when = c.event ? `: ${fmtDay(c.event.starts_at)}` : ''
     sectionLabel(ctx, `Coming up${when}`, 16)
     name28(ctx, p.person.full_name, 36)
     line16(ctx, `${p.person.role} · ${p.person.company}`, 76)
@@ -195,7 +195,7 @@ function cardLedgerPaint(c: any) {
   return (ctx: CanvasRenderingContext2D) => {
     const p = c.people[0]
     const first = p.person.full_name.split(' ')[0]
-    sectionLabel(ctx, `Promises — ${first}`, 16)
+    sectionLabel(ctx, `Promises: ${first}`, 16)
     const rows = p.open_promises.slice(0, 4)
     const rowH = 48
     rows.forEach((pr: any, i: number) => {

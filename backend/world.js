@@ -3,16 +3,16 @@
 // Canonical fixture for the whole hackathon week — do not edit casually.
 
 export const PEOPLE = {
-  per_eleanor_whitfield: {
-    id: 'per_eleanor_whitfield',
-    full_name: 'Eleanor Whitfield',
+  per_margaret_whitfield: {
+    id: 'per_margaret_whitfield',
+    full_name: 'Margaret Whitfield',
     company: 'Halcyon Summit',
     role: 'Events Director',
     where_met: "Speakers' reception, Oct 2026",
     met_at: '2026-10-21',
     personal_details: [
       'Training for the Harbour 10K, hates early starts',
-      'Keeps a paper notebook for stage cues — no laptops in her run-of-show',
+      'Keeps a paper notebook for stage cues; no laptops in her run-of-show',
     ],
   },
   per_james_hardwick: {
@@ -43,25 +43,25 @@ export const PEOPLE = {
 
 // One ArtefactSet per past meeting (Ostler's 4 artefacts + promises).
 export const MEETINGS = {
-  mtg_20261104_eleanor_speaker_slot: {
-    meeting_id: 'mtg_20261104_eleanor_speaker_slot',
+  mtg_20261104_margaret_speaker_slot: {
+    meeting_id: 'mtg_20261104_margaret_speaker_slot',
     event_id: 'evt_20261104_eleanor_coffee',
     at: '2026-11-04T10:00:00+08:00',
-    people: ['per_eleanor_whitfield'],
+    people: ['per_margaret_whitfield'],
     artefact_set: {
       summary:
         'Eleanor confirmed Henry as a track speaker at Halcyon Summit. Talk title locked: "What consultants forget to write down". Stage B, 25-minute slot plus 5 minutes of questions.',
       to_dos: [
         { id: 'td_001', text: 'Send talk abstract to Eleanor', owner: 'Henry Ashworth', due: '2026-11-14', status: 'open', source: 'transcript' },
-        { id: 'td_002', text: 'Send speaker pass and AV checklist to Alex', owner: 'Eleanor Whitfield', due: '2026-11-07', status: 'done', source: 'transcript' },
+        { id: 'td_002', text: 'Send speaker pass and AV checklist to Alex', owner: 'Margaret Whitfield', due: '2026-11-07', status: 'done', source: 'transcript' },
       ],
       cleaned_transcript:
-        'ELEANOR: ...so Stage B, Thursday afternoon, twenty-five minutes plus five for questions. HENRY: Works. Title stays "What consultants forget to write down". ELEANOR: Send me the abstract by the fourteenth and I will put it in the programme. I will get you the speaker pass and the AV checklist by Friday. HENRY: Perfect. I will see you at the speaker check-in the day before.',
+        'MARGARET: ...so Stage B, Thursday afternoon, twenty-five minutes plus five for questions. HENRY: Works. Title stays "What consultants forget to write down". MARGARET: Send me the abstract by the fourteenth and I will put it in the programme. I will get you the speaker pass and the AV checklist by Friday. HENRY: Perfect. I will see you at the speaker check-in the day before.',
       details:
         "Eleanor runs the whole speaker programme solo and prefers short emails. The AV checklist matters to her because last year's clicker failed on Stage B mid-talk.",
       promises: [
-        { id: 'pr_001', who: 'Eleanor Whitfield', direction: 'owed_by_me', what: 'Talk abstract', due: '2026-11-14', status: 'open', made_at: '2026-11-04', meeting_ref: 'mtg_20261104_eleanor_speaker_slot' },
-        { id: 'pr_002', who: 'Eleanor Whitfield', direction: 'owed_to_me', what: 'Speaker pass and AV checklist', due: '2026-11-07', status: 'done', made_at: '2026-11-04', meeting_ref: 'mtg_20261104_eleanor_speaker_slot' },
+        { id: 'pr_001', who: 'Margaret Whitfield', direction: 'owed_by_me', what: 'Talk abstract', due: '2026-11-14', status: 'open', made_at: '2026-11-04', meeting_ref: 'mtg_20261104_margaret_speaker_slot' },
+        { id: 'pr_002', who: 'Margaret Whitfield', direction: 'owed_to_me', what: 'Speaker pass and AV checklist', due: '2026-11-07', status: 'done', made_at: '2026-11-04', meeting_ref: 'mtg_20261104_margaret_speaker_slot' },
       ],
     },
   },
@@ -114,30 +114,30 @@ export const MEETINGS = {
 export const EVENTS = {
   evt_halcyon_checkin: {
     id: 'evt_halcyon_checkin',
-    title: 'Halcyon Summit — speaker check-in',
+    title: 'Halcyon Summit: speaker check-in',
     starts_at: '2026-11-30T14:00:00+08:00',
     location: 'Halcyon Summit pop-up office, Central',
-    attendees: ['per_eleanor_whitfield'],
+    attendees: ['per_margaret_whitfield'],
   },
 }
 
 // Suggested openers, keyed by person.
 export const OPENERS = {
-  per_eleanor_whitfield: 'how the speaker rehearsals went.',
+  per_margaret_whitfield: 'how the speaker rehearsals went.',
   per_james_hardwick: 'whether the sandbox keys worked for the invoice test.',
   per_rachel_fenwick: 'which retention view the committee prefers.',
 }
 
 // Draft actions per person (mock mode: confirm records completion).
 export const ACTIONS = {
-  per_eleanor_whitfield: [
+  per_margaret_whitfield: [
     {
       id: 'act_011',
       kind: 'send_email',
       label: 'Send abstract email',
       draft: {
         to: 'eleanor.whitfield@halcyonsummit.example',
-        subject: 'Talk abstract — "What consultants forget to write down"',
+        subject: 'Talk abstract: "What consultants forget to write down"',
         body: 'Hi Eleanor, here is the abstract for Stage B, as promised...',
       },
       status: 'drafted',
@@ -150,7 +150,7 @@ export const ACTIONS = {
       label: 'Chase sandbox keys',
       draft: {
         to: 'james.hardwick@ledgerandloom.example',
-        subject: 'Sandbox keys — invoice test',
+        subject: 'Sandbox keys: invoice test',
         body: 'Hi Dev, checking in on the API sandbox keys...',
       },
       status: 'drafted',
@@ -163,7 +163,7 @@ export const ACTIONS = {
       label: 'Send metrics deck',
       draft: {
         to: 'rachel.f@cormorantcapital.example',
-        subject: 'Updated metrics — monthly cohorts',
+        subject: 'Updated metrics: monthly cohorts',
         body: 'Hi Rachel, the deck now runs September and October with monthly cohorts...',
       },
       status: 'drafted',
@@ -174,10 +174,10 @@ export const ACTIONS = {
 // Live-catch dictionary: fictional names/companies/roles the mock can spot
 // in transcript chunks (Day 2 hero, stubbed today).
 export const LIVE_CATCH_PATTERNS = [
-  { kind: 'name', text: 'Eleanor Whitfield' },
+  { kind: 'name', text: 'Margaret Whitfield' },
   { kind: 'name', text: 'James Hardwick' },
   { kind: 'name', text: 'Rachel Fenwick' },
-  { kind: 'name', text: 'Harriet Vale' },
+  { kind: 'name', text: 'Eleanor Marsh' },
   { kind: 'company', text: 'Halcyon Summit' },
   { kind: 'company', text: 'Ledger & Loom' },
   { kind: 'company', text: 'Cormorant Capital' },

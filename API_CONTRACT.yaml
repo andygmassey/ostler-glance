@@ -94,7 +94,7 @@ paths:
                 session_id: {type: string}
                 seq: {type: integer, minimum: 0}
                 at: {type: string, format: date-time}
-                text: {type: string, example: "Hi — Harriet Vale, I write for the Courier. I'm covering the Halcyon Summit speaker programme."}
+                text: {type: string, example: "Eleanor Marsh. I'm a journalist. I cover the summit for the Courier."}
       responses:
         '202':
           description: Chunk accepted.
@@ -113,7 +113,7 @@ paths:
       tags: [memory]
       summary: Close a session and farm the meeting artefacts + person cards.
       description: >
-        One tap "done". The extraction model (local, via ollama — no cloud
+        One tap "done". The extraction model (local, via ollama; no cloud
         model in the loop) turns the transcript into Ostler's
         4 artefacts plus a promises list, keyed to the people in the session.
         Nothing is retained server-side beyond what the owner's store needs.
@@ -165,7 +165,7 @@ paths:
         people it knows and returns one card per person plus a suggested
         opener. Demo recall triggers: calendar/event match and name-said only
         (no voice print). 204 when there is no upcoming event or no known
-        attendees — the app shows its no-meeting state.
+        attendees; the app shows its no-meeting state.
       responses:
         '200':
           description: A card is ready.
@@ -252,7 +252,7 @@ components:
       required: [kind, text]
       properties:
         kind: {type: string, enum: [name, company, role, other]}
-        text: {type: string, example: "Eleanor Whitfield"}
+        text: {type: string, example: "Margaret Whitfield"}
         confidence: {type: number, minimum: 0, maximum: 1}
 
     Promise:
@@ -359,7 +359,7 @@ components:
           required: [id, title, starts_at]
           properties:
             id: {type: string, example: "evt_halcyon_checkin"}
-            title: {type: string, example: "Halcyon Summit — speaker check-in"}
+            title: {type: string, example: "Halcyon Summit: speaker check-in"}
             starts_at: {type: string, format: date-time}
             location: {type: string, nullable: true}
         people:

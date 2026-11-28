@@ -32,7 +32,7 @@ MEETINGS = [
     {
         "file": "transcripts/2026-11-04-eleanor.txt",
         "meeting_date": "2026-11-04",
-        "title": "Coffee — Halcyon Summit speaker slot",
+        "title": "Coffee: Halcyon Summit speaker slot",
         "attendees": ["Eleanor Whitfield", "Henry Ashworth"],
         "expect_promises": [
             {"direction": "owed_by_me", "what": ["talk abstract", "abstract"], "due": "2026-11-14"},
@@ -44,7 +44,7 @@ MEETINGS = [
     {
         "file": "transcripts/2026-11-11-james.txt",
         "meeting_date": "2026-11-11",
-        "title": "Call — Ledger & Loom integration",
+        "title": "Call: Ledger & Loom integration",
         "attendees": ["James Hardwick", "Henry Ashworth"],
         "expect_promises": [
             {"direction": "owed_to_me", "what": ["sandbox keys", "keys"], "due": "2026-11-18"},
@@ -56,7 +56,7 @@ MEETINGS = [
     {
         "file": "transcripts/2026-11-18-rachel.txt",
         "meeting_date": "2026-11-18",
-        "title": "Metrics review — Cormorant Capital",
+        "title": "Metrics review: Cormorant Capital",
         "attendees": ["Rachel Fenwick", "Henry Ashworth"],
         "expect_promises": [
             {"direction": "owed_by_me", "what": ["metrics deck", "deck", "cohort"], "due": "2026-11-21"},
