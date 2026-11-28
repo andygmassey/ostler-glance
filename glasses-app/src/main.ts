@@ -290,6 +290,12 @@ async function startCapture() {
   }
 }
 
+// Demo enrichment for the saved-contact card (same honest mock class as
+// the Gmail line; a real Hub resolves these from the person record).
+const SAVED_CARD: Record<string, { company: string; firstMet: string }> = {
+  'Eleanor Marsh': { company: 'the Courier', firstMet: 'Halcyon Summit, 28 Nov' },
+}
+
 async function stopCapture() {
   if (!capturing) return
   capturing = false
@@ -299,11 +305,18 @@ async function stopCapture() {
   } catch {}
   flushChunk()
   await flushQueue
+  const saved = catches.find((c) => c.kind === 'name')
+  const card = saved ? SAVED_CARD[saved.text] : undefined
   await display.render((ctx) => {
     name28(ctx, 'Farmed.', 40)
     line16(ctx, `${capturedChunks} windows transcribed`, 84)
-    const last = catches[catches.length - 1]
-    if (last) promise18(ctx, 'Last catch:', last.text, 124)
+    if (saved) {
+      // The Workspace Contacts write-path, on screen.
+      name28(ctx, fit(ctx, saved.text, CONTENT_W), 128)
+      line16(ctx, card?.company ?? '', 170)
+      line16(ctx, 'saved to Contacts', 196)
+      hint12(ctx, `first met: ${card?.firstMet ?? 'today'}`, 224)
+    }
     hint12(ctx, 'Tap: send follow-up · 2× tap: exit', 252)
   })
   view = 'post-capture'
