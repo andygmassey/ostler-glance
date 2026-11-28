@@ -79,7 +79,7 @@ let audioParts: Uint8Array[] = []
 let audioLen = 0
 let captureSessionId: string | null = null
 let transcriptSeq = 0
-let lastCatch: { kind: string; text: string } | null = null
+let catches: { kind: string; text: string }[] = []
 let lastLines: string[] = []
 let capturedChunks = 0
 let pulse = false
@@ -90,7 +90,7 @@ function cuePaint(extra: (ctx: CanvasRenderingContext2D) => void) {
     cue(ctx, pulse ? 1 : 0)
     extra(ctx)
     // the live transcript, as returned by the STT: real stream, real sync
-    lastLines.forEach((ln, i) => hint12(ctx, fit(ctx, ln, CONTENT_W), 168 + i * 18))
+    lastLines.forEach((ln, i) => hint12(ctx, fit(ctx, ln, CONTENT_W), 204 + i * 18))
     hint12(ctx, 'Tap: stop · 2× tap: exit', 252)
   }
 }
@@ -141,7 +141,9 @@ async function doFlush() {
         seq,
         text: stt.text,
       })
-      if (t.live_catch) lastCatch = t.live_catch
+      if (t.live_catch && !catches.some((c) => c.text === t.live_catch.text)) {
+        catches.push(t.live_catch)
+      }
     }
     if (capturing) await paintCapturing()
   } catch (err) {
@@ -222,11 +224,12 @@ async function paintCard() {
 
 function paintCapturing() {
   return display.render(cuePaint((ctx) => {
-    if (lastCatch) {
-      line16(ctx, `Caught ${lastCatch.kind}:`, 60, 0.6)
-      // The catch is the hero: name at 28px semibold, held on screen.
-      name28(ctx, fit(ctx, lastCatch.text, CONTENT_W), 84)
-    }
+    // every catch this session stays on screen, in order spoken
+    catches.slice(0, 2).forEach((c, i) => {
+      const y = 40 + i * 88
+      line16(ctx, `Caught ${c.kind}:`, y, 0.6)
+      name28(ctx, fit(ctx, c.text, CONTENT_W), y + 24)
+    })
   }))
 }
 
@@ -261,7 +264,7 @@ async function startCapture() {
     captureSessionId = s.session_id
     transcriptSeq = 0
     capturedChunks = 0
-    lastCatch = null
+    catches = []
     lastLines = []
     audioParts = []
     audioLen = 0
@@ -269,10 +272,11 @@ async function startCapture() {
       pulse = !pulse
       // Only the top-left tile holds the cue dot.
       display.render(cuePaint((ctx) => {
-        if (lastCatch) {
-          line16(ctx, `Caught ${lastCatch.kind}:`, 60, 0.6)
-          name28(ctx, fit(ctx, lastCatch.text, CONTENT_W), 84)
-        }
+        catches.slice(0, 2).forEach((c, i) => {
+          const y = 40 + i * 88
+          line16(ctx, `Caught ${c.kind}:`, y, 0.6)
+          name28(ctx, fit(ctx, c.text, CONTENT_W), y + 24)
+        })
       }), 1).catch(() => {})
     }, 450)
     await paintCapturing()
@@ -298,7 +302,8 @@ async function stopCapture() {
   await display.render((ctx) => {
     name28(ctx, 'Farmed.', 40)
     line16(ctx, `${capturedChunks} windows transcribed`, 84)
-    if (lastCatch) promise18(ctx, 'Last catch:', lastCatch.text, 124)
+    const last = catches[catches.length - 1]
+    if (last) promise18(ctx, 'Last catch:', last.text, 124)
     hint12(ctx, 'Tap: send follow-up · 2× tap: exit', 252)
   })
   view = 'post-capture'

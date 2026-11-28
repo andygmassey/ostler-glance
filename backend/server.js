@@ -119,9 +119,17 @@ const server = createServer(async (req, res) => {
     const body = JSON.parse(await readBody(req) || '{}')
     const session = SESSIONS.get(body.session_id)
     if (!session) return json(res, 404, { error: 'no_such_session' })
-    session.chunks.push({ seq: body.seq, at: body.at ?? null, text: String(body.text ?? '') })
-    const text = session.chunks.map((c) => c.text).join(' ')
-    const hit = LIVE_CATCH_PATTERNS.find((p) => text.includes(p.text))
+    const chunkText = String(body.text ?? '')
+    session.chunks.push({ seq: body.seq, at: body.at ?? null, text: chunkText })
+    // A catch fires when a pattern is FIRST seen; the accumulated-text
+    // scan must skip patterns already caught, or an early name (e.g. a
+    // first introduction) would shadow every later one in the session.
+    session.caught ??= new Set()
+    const fresh = LIVE_CATCH_PATTERNS.filter(
+      (p) => !session.caught.has(p.text) && chunkText.includes(p.text),
+    )
+    for (const p of fresh) session.caught.add(p.text)
+    const hit = fresh[fresh.length - 1] ?? null
     return json(res, 202, {
       accepted: true,
       live_catch: hit ? { kind: hit.kind, text: hit.text, confidence: 0.9 } : null,
