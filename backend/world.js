@@ -1,6 +1,6 @@
 // Fictional demo world for the Ostler Glance mock backend.
 // EVERYTHING HERE IS INVENTED. See FICTIONAL_WORLD.md at the repo root.
-// Canonical fixture for the whole hackathon week — do not edit casually.
+// Canonical fixture for the whole hackathon week; do not edit casually.
 
 export const PEOPLE = {
   per_margaret_whitfield: {
@@ -78,7 +78,7 @@ export const MEETINGS = {
         { id: 'td_004', text: 'Intro Dev to Marlow\'s Haberdashery (pilot)', owner: 'Henry Ashworth', due: '2026-11-28', status: 'open', source: 'transcript' },
       ],
       cleaned_transcript:
-        "JAMES: The boring part of my customers' week is re-typing invoices. If your capture flow can read ours, that's the whole pitch. HENRY: Give me sandbox keys and I will wire something ugly but real. JAMES: Keys by next Tuesday. HENRY: And I owe you a pilot — Marlow's Haberdashery, my alterations guy. He still does invoices in a ledger book.",
+        "JAMES: The boring part of my customers' week is re-typing invoices. If your capture flow can read ours, that's the whole pitch. HENRY: Give me sandbox keys and I will wire something ugly but real. JAMES: Keys by next Tuesday. HENRY: And I owe you a pilot; Marlow's Haberdashery, my alterations guy. He still does invoices in a ledger book.",
       details:
         "Dev was a loom mechanic before Ledger & Loom; he demoed the product live on the call from his studio. Skeptical of partnerships that need lawyers before code.",
       promises: [
@@ -100,7 +100,7 @@ export const MEETINGS = {
         { id: 'td_006', text: 'Circulate term-sheet draft', owner: 'Rachel Fenwick', due: '2026-11-25', status: 'open', source: 'transcript' },
       ],
       cleaned_transcript:
-        "RACHEL: The first-deck numbers hung together, but they end in August. I cannot take a deck to committee that is three months stale. HENRY: You will have September and October by Friday. RACHEL: Then I circulate the term-sheet draft the following Tuesday. One thing at a time — deck first.",
+        "RACHEL: The first-deck numbers hung together, but they end in August. I cannot take a deck to committee that is three months stale. HENRY: You will have September and October by Friday. RACHEL: Then I circulate the term-sheet draft the following Tuesday. One thing at a time; deck first.",
       details:
         'Rachel reads everything on paper with a green pen and asked twice whether the retention numbers were cohort- or blended-based. Wants monthly cohorts in the deck.',
       promises: [

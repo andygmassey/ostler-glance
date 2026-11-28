@@ -2,7 +2,7 @@
 
 ## Short description (BUIDL page)
 
-Ostler Glance — a first-meeting memory for Even G2 smart glasses.
+Ostler Glance; a first-meeting memory for Even G2 smart glasses.
 
 It catches a new person's name, company and role while they're still
 introducing themselves, farms a person card the moment the meeting ends
@@ -12,7 +12,7 @@ the promised follow-up, drafted from the record and sent from your own
 account.
 
 Everything runs local: Whisper speech-to-text and the extraction model
-run on the owner's own machine via ollama — no cloud model in the loop.
+run on the owner's own machine via ollama; no cloud model in the loop.
 Audio is transcribed and deleted, never stored. Capture is tap-to-start
 with a visible indicator, never always-on. No voice prints; recall
 triggers are calendar match and name-said only.
@@ -23,7 +23,7 @@ triggers are calendar match and name-said only.
 
 Even AI answers when you ask. Ostler Glance tells you before you walk
 in. Where Even's Conversate captures the meeting, Ostler remembers the
-people and the promises — across meetings, in files the owner controls,
+people and the promises; across meetings, in files the owner controls,
 with the promise ledger (what you owe, what they owe, how long it's been
 open) leading the card instead of a summary.
 
@@ -40,7 +40,7 @@ auth. Open repo (viewing for judging; all rights reserved).
 3. Text style control for TextContainer (font size / emphasis) for
    glance hierarchy on 576×288.
 4. A hosted-STT option (or on-phone Whisper path) for apps that must
-   not stream audio off-device — with the same delete-after-transcribe
+   not stream audio off-device; with the same delete-after-transcribe
    guarantee.
 5. An explicit consent/indicator API (system-level "recording" glyph)
    so third-party capture apps inherit the platform's trust cue.

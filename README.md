@@ -20,23 +20,23 @@ The promise ledger: what you owe, with absolute dates:
 
 ## Architecture (this week)
 
-- `glasses-app/` — G2 app (Even Hub SDK, TypeScript, Vite), scaffolded from
+- `glasses-app/`; G2 app (Even Hub SDK, TypeScript, Vite), scaffolded from
   the official `evenhub-templates/minimal`. Pairing-code sign-in (Google
   sign-in does not work in the WebView). Tap-to-start capture only, with a
   visible "Transcribing…" cue while capturing.
-- `backend/` — text-in HTTP API (`API_CONTRACT.yaml`, OpenAPI 3.1). The
+- `backend/`; text-in HTTP API (`API_CONTRACT.yaml`, OpenAPI 3.1). The
   backend contract is **text-only**: no raw audio endpoint exists; any
   audio content-type is refused.
-- `stt/` — Studio-side faster-whisper service. The WebView streams
+- `stt/`; Studio-side faster-whisper service. The WebView streams
   16 kHz PCM from the mic; Whisper transcribes it; **audio is held in
-  memory only and released after each request — never written to disk.**
+  memory only and released after each request; never written to disk.**
 
-## Models — all local, no cloud in the loop
+## Models; all local, no cloud in the loop
 
 - Speech-to-text: faster-whisper **base** on the Studio's MPS backend for
   live capture windows; small available for offline/farming-quality runs.
 - Extraction (farming meeting artefacts): **qwen2.5:7b via local ollama**,
-  two-call architecture — a promises-only call (the promise ledger is the
+  two-call architecture; a promises-only call (the promise ledger is the
   differentiator, so it gets a dedicated, verifiable extraction) plus a
   four-artefact call (summary, to-dos, cleaned transcript, details).
   Extraction runs on qwen2.5:7b locally via ollama; no cloud model in the
@@ -46,7 +46,7 @@ The promise ledger: what you owe, with absolute dates:
 
 Nothing in this demo touches a cloud model; both Whisper and the
 extraction model run on the owner's own machine. Audio is transcribed and
-deleted — the STT service writes nothing to disk (tested). Notes live in
+deleted; the STT service writes nothing to disk (tested). Notes live in
 files the owner controls. Capture is tap-to-start, never always-on, with a
 visible transcribing indicator. No voice print / speaker identification:
 recall triggers are calendar/event match and name-said only.
@@ -65,7 +65,7 @@ during the week. Backend tests: `node --test` in `backend/`.
 
 ## Rights
 
-Open repo — viewing for judging; all rights reserved. No open-source
+Open repo; viewing for judging; all rights reserved. No open-source
 licence is granted, no licence file is included, and outside contributions
 are not accepted. All fictional people, companies and meetings are
 inventions; any resemblance to real persons or businesses is coincidental.

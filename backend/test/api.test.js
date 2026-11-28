@@ -90,7 +90,7 @@ test('full contract round trip: session → transcript (live catch) → card →
   const t = await api('POST', '/v1/transcript', {
     session_id: s.body.session_id,
     seq: 0,
-    text: 'Hi Henry — Margaret Whitfield from Halcyon Summit, good to see you.',
+    text: 'Hi Henry, Margaret Whitfield from Halcyon Summit, good to see you.',
   })
   assert.equal(t.status, 202)
   assert.equal(t.body.live_catch.kind, 'name')
