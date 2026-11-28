@@ -178,7 +178,6 @@ export const LIVE_CATCH_PATTERNS = [
   { kind: 'name', text: 'James Hardwick' },
   { kind: 'name', text: 'Rachel Fenwick' },
   { kind: 'name', text: 'Harriet Vale' },
-  { kind: 'name', text: 'Andy Massey' },
   { kind: 'company', text: 'Halcyon Summit' },
   { kind: 'company', text: 'Ledger & Loom' },
   { kind: 'company', text: 'Cormorant Capital' },
