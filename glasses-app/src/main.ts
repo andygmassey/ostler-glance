@@ -479,6 +479,7 @@ const unsubscribe = bridge.onEvenHubEvent(event => {
         startCapture()
       }
     }
+    console.log(`now: view=${view}`)
     return
   }
 
