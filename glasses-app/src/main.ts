@@ -374,7 +374,8 @@ async function boot() {
     const pair = await api('POST', '/v1/pair', { code: PAIR_CODE })
     token = pair.token
     card = await api('GET', '/v1/next-card')
-    cardPage = 0
+    // dev/demo aid: ?page=1 boots straight onto the ledger page
+    cardPage = new URLSearchParams(location.search).get('page') === '1' ? 1 : 0
     console.log('boot: card', card ? 'loaded' : 'empty (204)')
     await paintCard()
   } catch (err) {
