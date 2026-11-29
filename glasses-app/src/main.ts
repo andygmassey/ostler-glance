@@ -154,7 +154,7 @@ async function doFlush() {
       const prev = lastLines[lastLines.length - 1]
       if (prev === stt.text) {
         // duplicate window; nothing new
-      } else if (stt.text.startsWith(prev ?? '') || prev?.startsWith(stt.text)) {
+      } else if (prev && (stt.text.startsWith(prev) || prev.startsWith(stt.text))) {
         lastLines[lastLines.length - 1] = stt.text.length >= (prev?.length ?? 0) ? stt.text : prev
         if (lastLines.length > 2) lastLines.shift()
       } else {
