@@ -26,7 +26,7 @@ const OLLAMA_BASE = process.env.OLLAMA_BASE ?? ''
 const MODEL = process.env.FARMING_MODEL ?? 'qwen2.5:7b'
 const OPENROUTER_BASE = process.env.OPENROUTER_BASE ?? 'https://openrouter.ai/api/v1'
 const OPENROUTER_KEY = process.env.OPENROUTER_API_KEY ?? ''
-const OPENROUTER_MODEL = process.env.OPENROUTER_MODEL ?? 'qwen/qwen-2.5-7b-instruct'
+const OPENROUTER_MODEL = process.env.OPENROUTER_MODEL ?? 'meta-llama/llama-3.1-8b-instruct'
 
 async function chat(messages, numPredict) {
   if (PROVIDER === 'openrouter') {
