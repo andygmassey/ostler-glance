@@ -247,14 +247,20 @@ async function paintCard() {
   await display.render(cardPage === 0 ? cardGlancePaint(card) : cardLedgerPaint(card))
 }
 
+function paintCatch(ctx: CanvasRenderingContext2D, c: { kind: string; text: string }, i: number) {
+  const y = 40 + i * 88
+  line16(ctx, `Caught ${c.kind}:`, y, 0.6)
+  // company catches render with a leading capital ('The Courier')
+  const text = c.kind === 'company'
+    ? c.text.charAt(0).toUpperCase() + c.text.slice(1)
+    : c.text
+  name28(ctx, fit(ctx, text, CONTENT_W), y + 24)
+}
+
 function paintCapturing() {
   return display.render(cuePaint((ctx) => {
     // every catch this session stays on screen, in order spoken
-    catches.slice(0, 2).forEach((c, i) => {
-      const y = 40 + i * 88
-      line16(ctx, `Caught ${c.kind}:`, y, 0.6)
-      name28(ctx, fit(ctx, c.text, CONTENT_W), y + 24)
-    })
+    catches.slice(0, 2).forEach((c, i) => paintCatch(ctx, c, i))
   }))
 }
 
@@ -297,11 +303,7 @@ async function startCapture() {
       pulse = !pulse
       // Only the top-left tile holds the cue dot.
       display.render(cuePaint((ctx) => {
-        catches.slice(0, 2).forEach((c, i) => {
-          const y = 40 + i * 88
-          line16(ctx, `Caught ${c.kind}:`, y, 0.6)
-          name28(ctx, fit(ctx, c.text, CONTENT_W), y + 24)
-        })
+        catches.slice(0, 2).forEach((c, i) => paintCatch(ctx, c, i))
       }), 1).catch(() => {})
     }, 450)
     await paintCapturing()
@@ -334,7 +336,7 @@ async function stopCapture() {
   const card = saved ? SAVED_CARD[saved.text] : undefined
   await display.render((ctx) => {
     tick(ctx, MARGIN, 52)
-    name28(ctx, 'Farmed.', 40, MARGIN + 28)
+    name28(ctx, 'Farmed.', 40, MARGIN + 40)
     if (saved) {
       // Data lines (the person) vs chrome (the write-path), visually apart.
       name28(ctx, fit(ctx, saved.text, CONTENT_W), 128)

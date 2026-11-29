@@ -21,6 +21,11 @@ import {
   googleConfigured,
   integrationStatus,
 } from './integrations/google.js'
+import {
+  mockCalendarNextEvent,
+  mockContactsSavePerson,
+  mockGmailDraftAndSend,
+} from './integrations/google.mock.js'
 
 const PORT = Number(process.env.PORT ?? 8471)
 const PAIR_CODE = process.env.PAIR_CODE ?? '7391-2248'
@@ -158,13 +163,17 @@ const server = createServer(async (req, res) => {
     for (const p of fresh) session.caught.add(p.text)
     // a person name outranks a company when both land in one chunk
     const hit = fresh.find((p) => p.kind === 'name') ?? fresh[0] ?? null
-    if (hit?.kind === 'name' && googleConfigured) {
-      // The Workspace Contacts write-path, live. Failure never blocks capture.
-      contactsSavePerson({
-        name: hit.text,
-        company: LIVE_COMPANY[hit.text] ?? '',
-        note: `first met: ${LIVE_FIRST_MET[hit.text] ?? 'today'}`,
-      }).catch((err) => console.log('contacts write failed:', err.message))
+    if (hit?.kind === 'name') {
+      // The Workspace Contacts write-path: live with OAuth keys, mock
+      // Google-shaped response otherwise. Failure never blocks capture.
+      const write = googleConfigured
+        ? contactsSavePerson({
+            name: hit.text,
+            company: LIVE_COMPANY[hit.text] ?? '',
+            note: `first met: ${LIVE_FIRST_MET[hit.text] ?? 'today'}`,
+          })
+        : mockContactsSavePerson({ name: hit.text, company: LIVE_COMPANY[hit.text] ?? '' })
+      write.catch((err) => console.log('contacts write failed:', err.message))
     }
     return json(res, 202, {
       accepted: true,
@@ -217,7 +226,24 @@ const server = createServer(async (req, res) => {
   }
 
   if (path === '/v1/next-card' && req.method === 'GET') {
-    const event = Object.values(EVENTS).sort((a, b) => a.starts_at.localeCompare(b.starts_at))[0]
+    // Calendar is the recall source: live events.list with OAuth keys,
+    // mock Google-shaped event otherwise. Fiction maps onto attendees.
+    const gEvent = googleConfigured
+      ? await calendarNextEvent().catch(() => null)
+      : mockCalendarNextEvent()
+    const event = gEvent
+      ? {
+          id: gEvent.id ?? gEvent.event_id,
+          event_id: gEvent.id ?? gEvent.event_id,
+          title: gEvent.summary ?? gEvent.title,
+          starts_at: gEvent.start?.dateTime ?? gEvent.starts_at,
+          location: gEvent.location,
+          attendees: (gEvent.attendees ?? []).map((a) =>
+            typeof a === 'string' ? a
+              : Object.values(PEOPLE).find((p) => p.email === a.email)?.id
+                ?? a.displayName),
+        }
+      : null
     if (!event) return json(res, 204, {})
     const known = event.attendees.filter((id) => PEOPLE[id])
     if (known.length === 0) return json(res, 204, {})
@@ -235,6 +261,17 @@ const server = createServer(async (req, res) => {
     const exists = Object.values(ACTIONS).flat().some((a) => a.id === actionId)
     if (!exists) return json(res, 404, { error: 'no_such_action' })
     CONFIRMED_ACTIONS.add(actionId)
+    if (!googleConfigured) {
+      const action = Object.values(ACTIONS).flat().find((a) => a.id === actionId)
+      await mockGmailDraftAndSend({
+        to: action?.to ?? '', subject: action?.subject ?? action?.label ?? 'Follow-up',
+      }).catch(() => {})
+      return json(res, 200, {
+        action_id: actionId,
+        status: 'completed',
+        detail: 'Drafted from the meeting record, sent from your Gmail.',
+      })
+    }
     if (googleConfigured) {
       try {
         const person = Object.values(PEOPLE).find((p) =>
@@ -253,7 +290,7 @@ const server = createServer(async (req, res) => {
     return json(res, 200, {
       action_id: actionId,
       status: 'completed',
-      detail: 'Drafted from the record, sent from the owner\'s Gmail.',
+      detail: 'Drafted from the meeting record, sent from your Gmail.',
     })
   }
 

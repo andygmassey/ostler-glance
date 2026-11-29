@@ -109,11 +109,12 @@ export async function contactsSavePerson({ name, company, note }) {
 }
 
 export function integrationStatus() {
+  // 'mock' = canned Google API shapes, no keys; 'live' = real OAuth calls.
   return {
-    google_workspace: googleConfigured ? 'live' : 'fixture',
-    calendar: googleConfigured ? 'live (events.list)' : 'fixture (fictional events)',
-    gmail: googleConfigured ? 'live (drafts.create + send)' : 'fixture (recorded as mock)',
-    contacts: googleConfigured ? 'live (people.createContact)' : 'fixture (recorded as mock)',
+    google_workspace: googleConfigured ? 'live' : 'mock',
+    calendar: googleConfigured ? 'live (events.list)' : 'mock (Google event shape, canned from the fiction)',
+    gmail: googleConfigured ? 'live (drafts.create + send)' : 'mock (Google draft shape, canned)',
+    contacts: googleConfigured ? 'live (people.createContact)' : 'mock (Google person resource shape, canned)',
     scopes: SCOPES,
   }
 }
