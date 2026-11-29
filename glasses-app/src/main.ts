@@ -407,9 +407,19 @@ async function confirmFirstAction() {
     action.status = result.status
     view = 'done'
     await display.render((ctx) => {
-      name28(ctx, 'Done', 40)
-      promise18(ctx, 'Sent:', fit(ctx, action.label, CONTENT_W - 80), 84)
-      line16(ctx, fit(ctx, result.detail, CONTENT_W), 116)
+      // envelope glyph, canvas-drawn, then the sent line
+      ctx.save()
+      ctx.strokeStyle = '#fff'
+      ctx.lineWidth = 2
+      ctx.strokeRect(MARGIN, 50, 22, 15)
+      ctx.beginPath()
+      ctx.moveTo(MARGIN, 51)
+      ctx.lineTo(MARGIN + 11, 60)
+      ctx.lineTo(MARGIN + 22, 51)
+      ctx.stroke()
+      ctx.restore()
+      name28(ctx, 'Abstract email sent', 40, MARGIN + 36)
+      line16(ctx, fit(ctx, result.detail, CONTENT_W), 96)
       hint12(ctx, 'Tap: back to card · 2× tap: exit', 252)
     })
   } catch {
