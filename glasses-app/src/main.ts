@@ -19,6 +19,7 @@ import {
   contactGlyph,
   wrapTo,
   CONTENT_W,
+  MARGIN,
 } from './display'
 
 // Ostler Glance — live capture. The mic streams PCM from the
