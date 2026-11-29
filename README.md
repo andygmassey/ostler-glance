@@ -39,6 +39,21 @@ app shows the glance card and ledger; capture requires a faster-whisper
 service behind `VITE_STT_BASE` (the `stt/` reference server is
 Studio-side). `npm test` in `backend/` runs the contract suite.
 
+## Runtime honesty: mock vs live
+
+The default mode is a labeled MOCK of the Google Workspace APIs so the
+full loop (Calendar recall, Gmail one-tap act, Contacts farming write)
+runs anywhere with no keys: `backend/integrations/google.mock.js`
+returns canned responses in the real Google API shapes, dressed in the
+project's fiction. `GET /v1/integrations/status` reports `mock`.
+Live mode is one step: put OAuth credentials in `.env`
+(`GOOGLE_OAUTH_REFRESH_TOKEN`, `GOOGLE_CLIENT_ID`,
+`GOOGLE_CLIENT_SECRET`) and `backend/integrations/google.js` makes the
+real calls (Calendar `events.list`, Gmail `drafts.create` + send,
+People API `createContact`); the status endpoint then reports `live`.
+The film shows product intent; this section and the status endpoint
+carry the runtime truth.
+
 ## Setup: live integrations vs fixture mode
 
 The backend runs real Google Workspace code paths, env-keyed. Without
