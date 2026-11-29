@@ -19,6 +19,26 @@ The promise ledger: what you owe, with absolute dates:
 ![Promise ledger: "→ you owe: Talk abstract, DUE 14 NOV"](shots/promise-ledger.png)
 
 
+
+## Quickstart (fixture mode, no keys)
+
+Prerequisites: Node 22+, npm, and the Even Hub simulator
+(`npm install -g @evenrealities/evenhub-simulator`). Three terminals:
+
+1. Backend (port 8471, fictional fixture, no keys needed):
+   `cd backend && node server.js`
+2. App (Vite dev server):
+   `cd glasses-app && npm install && VITE_API_BASE=http://localhost:8471 npm run dev`
+   (add `VITE_STT_BASE=<your-whisper-service>` to enable live capture
+   windows; without it, pairing and cards still work)
+3. Simulator:
+   `evenhub-simulator http://localhost:5173 --automation-port 9898`
+
+Pairing code: `7391-2248` (env `PAIR_CODE`). With only step 1+2+3 the
+app shows the glance card and ledger; capture requires a faster-whisper
+service behind `VITE_STT_BASE` (the `stt/` reference server is
+Studio-side). `npm test` in `backend/` runs the contract suite.
+
 ## Setup: live integrations vs fixture mode
 
 The backend runs real Google Workspace code paths, env-keyed. Without
