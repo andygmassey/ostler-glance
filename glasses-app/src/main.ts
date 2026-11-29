@@ -85,6 +85,7 @@ let captureSessionId: string | null = null
 let transcriptSeq = 0
 let catches: { kind: string; text: string }[] = []
 let lastLines: string[] = []
+let showTranscript = true
 let capturedChunks = 0
 let pulse = false
 let pulseTimer: number | undefined
@@ -106,8 +107,10 @@ function cuePaint(extra: (ctx: CanvasRenderingContext2D) => void) {
   return (ctx: CanvasRenderingContext2D) => {
     cue(ctx, pulse ? 1 : 0)
     extra(ctx)
-    rebuildTranscript(ctx)
-    transcriptLines.forEach((ln, i) => hint12(ctx, ln, 196 + i * 15))
+    if (showTranscript) {
+      rebuildTranscript(ctx)
+      transcriptLines.forEach((ln, i) => hint12(ctx, ln, 196 + i * 15))
+    }
     hint12(ctx, 'Tap: stop · 2× tap: exit', 252)
   }
 }
@@ -374,8 +377,11 @@ async function boot() {
     const pair = await api('POST', '/v1/pair', { code: PAIR_CODE })
     token = pair.token
     card = await api('GET', '/v1/next-card')
-    // dev/demo aid: ?page=1 boots straight onto the ledger page
-    cardPage = new URLSearchParams(location.search).get('page') === '1' ? 1 : 0
+    // dev/demo aids: ?page=1 boots onto the ledger page; ?tx=0 hides the
+    // rolling transcript on the capture screen (catch-only display)
+    const params = new URLSearchParams(location.search)
+    cardPage = params.get('page') === '1' ? 1 : 0
+    showTranscript = params.get('tx') !== '0'
     console.log('boot: card', card ? 'loaded' : 'empty (204)')
     await paintCard()
   } catch (err) {
@@ -408,18 +414,8 @@ async function confirmFirstAction() {
     action.status = result.status
     view = 'done'
     await display.render((ctx) => {
-      // envelope glyph, canvas-drawn, then the sent line
-      ctx.save()
-      ctx.strokeStyle = '#fff'
-      ctx.lineWidth = 2
-      ctx.strokeRect(MARGIN, 50, 22, 15)
-      ctx.beginPath()
-      ctx.moveTo(MARGIN, 51)
-      ctx.lineTo(MARGIN + 11, 60)
-      ctx.lineTo(MARGIN + 22, 51)
-      ctx.stroke()
-      ctx.restore()
-      name28(ctx, 'Abstract email sent', 40, MARGIN + 48)
+      // text only: no font glyphs in the HUD, ever (Andy-set rule)
+      name28(ctx, 'Talk abstract sent', 40)
       line16(ctx, fit(ctx, result.detail, CONTENT_W), 96)
       hint12(ctx, 'Tap: back to card · 2× tap: exit', 252)
     })
