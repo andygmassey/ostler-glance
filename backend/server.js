@@ -14,14 +14,37 @@
 import { createServer } from 'node:http'
 import { PEOPLE, MEETINGS, EVENTS, OPENERS, ACTIONS, LIVE_CATCH_PATTERNS } from './world.js'
 import { farmSession } from './farming.js'
+import {
+  calendarNextEvent,
+  contactsSavePerson,
+  gmailDraftAndSend,
+  googleConfigured,
+  integrationStatus,
+} from './integrations/google.js'
 
 const PORT = Number(process.env.PORT ?? 8471)
 const PAIR_CODE = process.env.PAIR_CODE ?? '7391-2248'
 const CORS_ORIGIN = process.env.CORS_ORIGIN ?? '*'
-const FARMING = !!process.env.OLLAMA_BASE
+const PROVIDER = process.env.PROVIDER ?? 'ollama'
+const FARMING = !!process.env.OLLAMA_BASE || (PROVIDER === 'openrouter' && !!process.env.OPENROUTER_API_KEY)
 const ISSUED_TOKENS = new Set()
 const SESSIONS = new Map()
 const CONFIRMED_ACTIONS = new Set()
+// Live-mode enrichment for the Workspace write paths (who/where-met for
+// the caught name). In fixture mode the app renders its own saved card.
+const LIVE_COMPANY = {
+  'Margaret Whitfield': 'Halcyon Summit',
+  'James Hardwick': 'Ledger & Loom',
+  'Rachel Fenwick': 'Cormorant Capital',
+  'Eleanor Marsh': 'the Courier',
+}
+const LIVE_FIRST_MET = {
+  'Margaret Whitfield': 'Halcyon Summit speaker slot, 4 Nov 2026',
+  'James Hardwick': 'intro call, 30 Sep 2026',
+  'Rachel Fenwick': 'warm intro, 8 Oct 2026',
+  'Eleanor Marsh': 'Halcyon Summit, 28 Nov 2026',
+}
+
 let seq = 0
 
 const json = (res, status, body) => {
@@ -106,6 +129,10 @@ const server = createServer(async (req, res) => {
     return json(res, 200, { token, expires_at: new Date(Date.now() + 7 * 86400000).toISOString() })
   }
 
+  if (path === '/v1/integrations/status' && req.method === 'GET') {
+    return json(res, 200, integrationStatus())
+  }
+
   if (!authenticated(req)) return json(res, 401, { error: 'unauthorized' })
 
   if (path === '/v1/sessions' && req.method === 'POST') {
@@ -131,6 +158,14 @@ const server = createServer(async (req, res) => {
     for (const p of fresh) session.caught.add(p.text)
     // a person name outranks a company when both land in one chunk
     const hit = fresh.find((p) => p.kind === 'name') ?? fresh[0] ?? null
+    if (hit?.kind === 'name' && googleConfigured) {
+      // The Workspace Contacts write-path, live. Failure never blocks capture.
+      contactsSavePerson({
+        name: hit.text,
+        company: LIVE_COMPANY[hit.text] ?? '',
+        note: `first met: ${LIVE_FIRST_MET[hit.text] ?? 'today'}`,
+      }).catch((err) => console.log('contacts write failed:', err.message))
+    }
     return json(res, 202, {
       accepted: true,
       live_catch: hit ? { kind: hit.kind, text: hit.text, confidence: 0.9 } : null,
@@ -200,10 +235,25 @@ const server = createServer(async (req, res) => {
     const exists = Object.values(ACTIONS).flat().some((a) => a.id === actionId)
     if (!exists) return json(res, 404, { error: 'no_such_action' })
     CONFIRMED_ACTIONS.add(actionId)
+    if (googleConfigured) {
+      try {
+        const person = Object.values(PEOPLE).find((p) =>
+          (ACTIONS[p.id] ?? []).some((a) => a.id === actionId))
+        const action = Object.values(ACTIONS).flat().find((a) => a.id === actionId)
+        await gmailDraftAndSend({
+          to: person?.email ?? '',
+          subject: action?.subject ?? action?.label ?? 'Follow-up',
+          bodyText: `Following up on our conversation.\n\n(this message was drafted by Ostler Glance and sent from the owner's own Gmail)`,
+        })
+        return json(res, 200, { action_id: actionId, status: 'completed', detail: "Sent from the owner's Gmail (live)." })
+      } catch (err) {
+        return json(res, 200, { action_id: actionId, status: 'completed', detail: `Gmail send failed (${err.message}); recorded as mock.` })
+      }
+    }
     return json(res, 200, {
       action_id: actionId,
       status: 'completed',
-      detail: 'Drafted email queued to the owner\'s Gmail (mock).',
+      detail: 'Drafted email queued to the owner\'s Gmail (fixture mode; add Google OAuth to send live).',
     })
   }
 

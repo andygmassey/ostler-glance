@@ -18,6 +18,30 @@ The promise ledger: what you owe, with absolute dates:
 
 ![Promise ledger: "→ you owe: Talk abstract, DUE 14 NOV"](shots/promise-ledger.png)
 
+
+## Setup: live integrations vs fixture mode
+
+The backend runs real Google Workspace code paths, env-keyed. Without
+keys it serves the fictional fixture and labels every write as such on
+screen.
+
+- Google Workspace (Calendar, Gmail, Contacts): set
+  `GOOGLE_OAUTH_REFRESH_TOKEN`, `GOOGLE_CLIENT_ID`,
+  `GOOGLE_CLIENT_SECRET`. With keys, the next-event recall reads
+  Calendar `events.list`, the one-tap act runs Gmail
+  `drafts.create` then `drafts.send` from the owner's account, and a
+  caught name writes a People API contact with a "first met" note.
+  Without keys, all three run the fixture (recorded as mock).
+  `GET /v1/integrations/status` reports live vs fixture.
+- Extraction (farming): local ollama by default
+  (`OLLAMA_BASE`, model `qwen2.5:7b`; no vendor cloud required).
+  `PROVIDER=openrouter` plus `OPENROUTER_API_KEY` routes the same
+  two-call prompts through OpenRouter with an open-weights model: a
+  one-env-var fallback for hardware that cannot run the tier model.
+  Inference only; OpenRouter is never used for STT.
+- Speech-to-text: local faster-whisper (BYO tool). Audio is
+  transcribed and deleted; the API is text-in only.
+
 ## Architecture (this week)
 
 - `glasses-app/`; G2 app (Even Hub SDK, TypeScript, Vite), scaffolded from

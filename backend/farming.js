@@ -1,9 +1,14 @@
 // Two-call farming (backend side): given an assembled transcript, call the
-// local ollama twice — promises-only, then four-artefact — and shape the
-// result into the contract's ArtefactSet. Local models only (qwen2.5:7b);
-// no cloud in the loop. Prompts live in farming/prompts/ and are shared
-// with the Python harness (farming/test_farming.py) — keep them in sync
-// by editing the files, not copies.
+// extraction model twice — promises-only, then four-artefact — and shape the
+// result into the contract's ArtefactSet. Prompts live in farming/prompts/
+// and are shared with the Python harness (farming/test_farming.py) — keep
+// them in sync by editing the files, not copies.
+//
+// Provider switch: local ollama is the DEFAULT (the pitch: no vendor cloud
+// required). PROVIDER=openrouter + OPENROUTER_API_KEY routes the same two
+// calls through OpenRouter's OpenAI-compatible endpoint with an open-weights
+// model (one-env-var fallback for hardware that cannot run the tier model).
+// Inference only; this path never does STT.
 
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -13,12 +18,38 @@ const HERE = dirname(fileURLToPath(import.meta.url))
 const PROMISES_PROMPT = readFileSync(join(HERE, 'farming/prompts/promises.txt'), 'utf8')
 const ARTEFACTS_SYSTEM = readFileSync(join(HERE, 'farming/prompts/artefacts_system.txt'), 'utf8')
 
-// Empty default: farming only happens when OLLAMA_BASE is set (the Studio
-// sets it to andy's local ollama). Tests and laptops run the mock fixture.
+// Empty default: farming only happens when a provider is configured (the
+// Studio sets OLLAMA_BASE to the local ollama). Tests and laptops run the
+// mock fixture.
+const PROVIDER = process.env.PROVIDER ?? 'ollama'
 const OLLAMA_BASE = process.env.OLLAMA_BASE ?? ''
 const MODEL = process.env.FARMING_MODEL ?? 'qwen2.5:7b'
+const OPENROUTER_BASE = process.env.OPENROUTER_BASE ?? 'https://openrouter.ai/api/v1'
+const OPENROUTER_KEY = process.env.OPENROUTER_API_KEY ?? ''
+const OPENROUTER_MODEL = process.env.OPENROUTER_MODEL ?? 'qwen/qwen-2.5-7b-instruct'
 
 async function chat(messages, numPredict) {
+  if (PROVIDER === 'openrouter') {
+    if (!OPENROUTER_KEY) throw new Error('openrouter key missing')
+    const res = await fetch(`${OPENROUTER_BASE}/chat/completions`, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        authorization: `Bearer ${OPENROUTER_KEY}`,
+      },
+      body: JSON.stringify({
+        model: OPENROUTER_MODEL,
+        temperature: 0,
+        max_tokens: numPredict,
+        messages,
+      }),
+    })
+    if (!res.ok) throw new Error(`openrouter chat → ${res.status}`)
+    const data = await res.json()
+    const content = data.choices?.[0]?.message?.content
+    if (!content) throw new Error('openrouter empty content')
+    return content
+  }
   const res = await fetch(`${OLLAMA_BASE}/api/chat`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },

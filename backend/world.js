@@ -5,6 +5,7 @@
 export const PEOPLE = {
   per_margaret_whitfield: {
     id: 'per_margaret_whitfield',
+    email: 'margaret@halcyonsummit.example',
     full_name: 'Margaret Whitfield',
     company: 'Halcyon Summit',
     role: 'Events Director',
@@ -17,6 +18,7 @@ export const PEOPLE = {
   },
   per_james_hardwick: {
     id: 'per_james_hardwick',
+    email: 'james@ledgerandloom.example',
     full_name: 'James Hardwick',
     company: 'Ledger & Loom',
     role: 'Co-founder & CEO',
@@ -29,6 +31,7 @@ export const PEOPLE = {
   },
   per_rachel_fenwick: {
     id: 'per_rachel_fenwick',
+    email: 'rachel@cormorantcapital.example',
     full_name: 'Rachel Fenwick',
     company: 'Cormorant Capital',
     role: 'Principal',
