@@ -28,7 +28,6 @@ export class Display {
   private ctx: CanvasRenderingContext2D
   private img: ImageData
   private bridge: any
-  private tilesSent = false
 
   constructor(bridge: any) {
     this.bridge = bridge
@@ -96,7 +95,6 @@ export class Display {
         containerID: 11 + t, containerName: 'tile' + t, imageData: Array.from(q),
       })
     }
-    this.tilesSent = true
   }
 }
 
@@ -116,12 +114,12 @@ export function sectionLabel(ctx: CanvasRenderingContext2D, text: string, y: num
   ctx.restore()
 }
 
-export function name28(ctx: CanvasRenderingContext2D, text: string, y: number) {
+export function name28(ctx: CanvasRenderingContext2D, text: string, y: number, x = MARGIN) {
   ctx.save()
   ctx.font = `600 28px ${FONT}`
   ctx.textBaseline = 'top'
   ctx.textAlign = 'left'
-  ctx.fillText(text, MARGIN, y)
+  ctx.fillText(text, x, y)
   ctx.restore()
 }
 
