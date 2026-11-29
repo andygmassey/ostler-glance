@@ -418,7 +418,7 @@ async function confirmFirstAction() {
       ctx.lineTo(MARGIN + 22, 51)
       ctx.stroke()
       ctx.restore()
-      name28(ctx, 'Abstract email sent', 40, MARGIN + 36)
+      name28(ctx, 'Abstract email sent', 40, MARGIN + 48)
       line16(ctx, fit(ctx, result.detail, CONTENT_W), 96)
       hint12(ctx, 'Tap: back to card · 2× tap: exit', 252)
     })
