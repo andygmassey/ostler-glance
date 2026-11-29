@@ -48,20 +48,20 @@ export const PEOPLE = {
 export const MEETINGS = {
   mtg_20261104_margaret_speaker_slot: {
     meeting_id: 'mtg_20261104_margaret_speaker_slot',
-    event_id: 'evt_20261104_eleanor_coffee',
+    event_id: 'evt_20261104_margaret_coffee',
     at: '2026-11-04T10:00:00+08:00',
     people: ['per_margaret_whitfield'],
     artefact_set: {
       summary:
-        'Eleanor confirmed Henry as a track speaker at Halcyon Summit. Talk title locked: "What consultants forget to write down". Stage B, 25-minute slot plus 5 minutes of questions.',
+        'Margaret confirmed Henry as a track speaker at Halcyon Summit. Talk title locked: "What consultants forget to write down". Stage B, 25-minute slot plus 5 minutes of questions.',
       to_dos: [
-        { id: 'td_001', text: 'Send talk abstract to Eleanor', owner: 'Henry Ashworth', due: '2026-11-14', status: 'open', source: 'transcript' },
-        { id: 'td_002', text: 'Send speaker pass and AV checklist to Alex', owner: 'Margaret Whitfield', due: '2026-11-07', status: 'done', source: 'transcript' },
+        { id: 'td_001', text: 'Send talk abstract to Margaret', owner: 'Henry Ashworth', due: '2026-11-14', status: 'open', source: 'transcript' },
+        { id: 'td_002', text: 'Send speaker pass and AV checklist to Henry', owner: 'Margaret Whitfield', due: '2026-11-07', status: 'done', source: 'transcript' },
       ],
       cleaned_transcript:
         'MARGARET: ...so Stage B, Thursday afternoon, twenty-five minutes plus five for questions. HENRY: Works. Title stays "What consultants forget to write down". MARGARET: Send me the abstract by the fourteenth and I will put it in the programme. I will get you the speaker pass and the AV checklist by Friday. HENRY: Perfect. I will see you at the speaker check-in the day before.',
       details:
-        "Eleanor runs the whole speaker programme solo and prefers short emails. The AV checklist matters to her because last year's clicker failed on Stage B mid-talk.",
+        "Margaret runs the whole speaker programme solo and prefers short emails. The AV checklist matters to her because last year's clicker failed on Stage B mid-talk.",
       promises: [
         { id: 'pr_001', who: 'Margaret Whitfield', direction: 'owed_by_me', what: 'Talk abstract', due: '2026-11-14', status: 'open', made_at: '2026-11-04', meeting_ref: 'mtg_20261104_margaret_speaker_slot' },
         { id: 'pr_002', who: 'Margaret Whitfield', direction: 'owed_to_me', what: 'Speaker pass and AV checklist', due: '2026-11-07', status: 'done', made_at: '2026-11-04', meeting_ref: 'mtg_20261104_margaret_speaker_slot' },
@@ -139,9 +139,9 @@ export const ACTIONS = {
       kind: 'send_email',
       label: 'Send abstract email',
       draft: {
-        to: 'eleanor.whitfield@halcyonsummit.example',
+        to: 'margaret.whitfield@halcyonsummit.example',
         subject: 'Talk abstract: "What consultants forget to write down"',
-        body: 'Hi Eleanor, here is the abstract for Stage B, as promised...',
+        body: 'Hi Margaret, here is the abstract for Stage B, as promised...',
       },
       status: 'drafted',
     },

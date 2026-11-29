@@ -169,8 +169,66 @@ export function hint12(ctx: CanvasRenderingContext2D, text: string, y: number) {
   ctx.font = `12px ${FONT}`
   ctx.textBaseline = 'top'
   ctx.textAlign = 'left'
-  ctx.fillText(text, MARGIN, y)
+  ctx.fillText(fitTo(ctx, text, CONTENT_W), MARGIN, y)
   ctx.restore()
+}
+
+// Word-aware fit: never splits a word, never clips at the edge. `font`
+// must be set on ctx BEFORE calling (measureText uses the active font).
+export function fitTo(ctx: CanvasRenderingContext2D, text: string, maxW: number): string {
+  if (ctx.measureText(text).width <= maxW) return text
+  let line = ''
+  for (const w of text.split(' ')) {
+    const next = line ? `${line} ${w}` : w
+    if (ctx.measureText(`${next}…`).width > maxW) break
+    line = next
+  }
+  return line ? `${line}…` : ''
+}
+
+// Greedy word-wrap to the panel width; returns physical lines.
+export function wrapTo(ctx: CanvasRenderingContext2D, text: string, maxW: number): string[] {
+  const words = text.split(' ')
+  const lines: string[] = []
+  let line = ''
+  for (const w of words) {
+    const next = line ? `${line} ${w}` : w
+    if (line && ctx.measureText(next).width > maxW) {
+      lines.push(line)
+      line = w
+    } else {
+      line = next
+    }
+  }
+  if (line) lines.push(line)
+  return lines
+}
+
+export function tick(d: CanvasRenderingContext2D, x: number, y: number, size = 14) {
+  // canvas-drawn checkmark; the display is ours to render
+  d.save()
+  d.strokeStyle = '#fff'
+  d.lineWidth = 3
+  d.lineCap = 'round'
+  d.beginPath()
+  d.moveTo(x, y + size * 0.55)
+  d.lineTo(x + size * 0.35, y + size * 0.9)
+  d.lineTo(x + size, y)
+  d.stroke()
+  d.restore()
+}
+
+export function contactGlyph(d: CanvasRenderingContext2D, x: number, y: number, r = 6) {
+  // small person glyph for the "saved to Contacts" chrome line
+  d.save()
+  d.fillStyle = '#fff'
+  d.beginPath()
+  d.arc(x + r, y + r * 0.9, r * 0.55, 0, Math.PI * 2)
+  d.fill()
+  d.beginPath()
+  d.arc(x + r, y + r * 2.2, r * 0.95, Math.PI, 0)
+  d.fill()
+  d.restore()
 }
 
 export function divider(ctx: CanvasRenderingContext2D, y: number) {

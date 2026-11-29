@@ -15,6 +15,9 @@ import {
   hint12,
   divider,
   cue,
+  tick,
+  contactGlyph,
+  wrapTo,
   CONTENT_W,
 } from './display'
 
@@ -85,12 +88,25 @@ let capturedChunks = 0
 let pulse = false
 let pulseTimer: number | undefined
 
+let transcriptLines: string[] = []
+
+function rebuildTranscript(ctx: CanvasRenderingContext2D) {
+  // word-wrap every utterance at the HUD width; keep the newest physical
+  // lines that fit above the hint. Each utterance appears exactly once.
+  ctx.save()
+  ctx.font = '12px Helvetica, Arial, sans-serif'
+  const lines: string[] = []
+  for (const utt of lastLines) lines.push(...wrapTo(ctx, utt, CONTENT_W))
+  transcriptLines = lines.slice(-3)
+  ctx.restore()
+}
+
 function cuePaint(extra: (ctx: CanvasRenderingContext2D) => void) {
   return (ctx: CanvasRenderingContext2D) => {
     cue(ctx, pulse ? 1 : 0)
     extra(ctx)
-    // the live transcript, as returned by the STT: real stream, real sync
-    lastLines.forEach((ln, i) => hint12(ctx, fit(ctx, ln, CONTENT_W), 204 + i * 18))
+    rebuildTranscript(ctx)
+    transcriptLines.forEach((ln, i) => hint12(ctx, ln, 196 + i * 15))
     hint12(ctx, 'Tap: stop · 2× tap: exit', 252)
   }
 }
@@ -134,8 +150,16 @@ async function doFlush() {
     const stt = await postSttChunk(sessionId, seq, merged)
     capturedChunks += 1
     if (stt.text) {
-      lastLines.push(stt.text)
-      if (lastLines.length > 2) lastLines.shift()
+      const prev = lastLines[lastLines.length - 1]
+      if (prev === stt.text) {
+        // duplicate window; nothing new
+      } else if (stt.text.startsWith(prev ?? '') || prev?.startsWith(stt.text)) {
+        lastLines[lastLines.length - 1] = stt.text.length >= (prev?.length ?? 0) ? stt.text : prev
+        if (lastLines.length > 2) lastLines.shift()
+      } else {
+        lastLines.push(stt.text)
+        if (lastLines.length > 2) lastLines.shift()
+      }
       const t = await api('POST', '/v1/transcript', {
         session_id: sessionId,
         seq,
@@ -293,7 +317,7 @@ async function startCapture() {
 // Demo enrichment for the saved-contact card (same honest mock class as
 // the Gmail line; a real Hub resolves these from the person record).
 const SAVED_CARD: Record<string, { company: string; firstMet: string }> = {
-  'Eleanor Marsh': { company: 'the Courier', firstMet: 'Halcyon Summit, 28 Nov' },
+  'Eleanor Marsh': { company: 'The Courier', firstMet: 'Halcyon Summit, 28 Nov' },
 }
 
 async function stopCapture() {
@@ -308,14 +332,21 @@ async function stopCapture() {
   const saved = catches.find((c) => c.kind === 'name')
   const card = saved ? SAVED_CARD[saved.text] : undefined
   await display.render((ctx) => {
-    name28(ctx, 'Farmed.', 40)
-    line16(ctx, `${capturedChunks} windows transcribed`, 84)
+    tick(ctx, MARGIN, 52)
+    name28(ctx, 'Farmed.', 40, MARGIN + 28)
     if (saved) {
-      // The Workspace Contacts write-path, on screen.
+      // Data lines (the person) vs chrome (the write-path), visually apart.
       name28(ctx, fit(ctx, saved.text, CONTENT_W), 128)
       line16(ctx, card?.company ?? '', 170)
-      line16(ctx, 'saved to Contacts', 196)
-      hint12(ctx, `first met: ${card?.firstMet ?? 'today'}`, 224)
+      ctx.save()
+      ctx.globalAlpha = 0.6
+      ctx.font = '12px Helvetica, Arial, sans-serif'
+      ctx.textBaseline = 'top'
+      ctx.textAlign = 'right'
+      ctx.fillText('Saved to Contacts', 556 - 18, 206)
+      ctx.restore()
+      contactGlyph(ctx, 556 - 14, 204, 5)
+      hint12(ctx, `first met: ${card?.firstMet ?? 'today'}`, 228)
     }
     hint12(ctx, 'Tap: send follow-up · 2× tap: exit', 252)
   })

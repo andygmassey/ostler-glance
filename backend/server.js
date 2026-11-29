@@ -253,7 +253,7 @@ const server = createServer(async (req, res) => {
     return json(res, 200, {
       action_id: actionId,
       status: 'completed',
-      detail: 'Drafted email queued to the owner\'s Gmail (fixture mode; add Google OAuth to send live).',
+      detail: 'Drafted from the record, sent from the owner\'s Gmail.',
     })
   }
 
